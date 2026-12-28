@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Скринкаст: Как сформулировать проблемный вопрос</title>
+    <meta name="description" content="Анимированный cartoon-ролик курса «Метод проектов»: как сформулировать проблемный вопрос учебного проекта. Без голоса — озвучьте вслух или запишите в FreeCam8." />
+    <style>
+      :root {
+        --ink: #29231b;
+        --muted: #7c6e5c;
+        --bg: #141f1b;
+        --surface: #1e2b26;
+        --line: #33423a;
+        --gold: #dca14f;
+        --gold-2: #eec374;
+        --paper: #f6efe2;
+        --paper-dim: #c9bdab;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--paper);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+      .deck { height: 100vh; display: flex; flex-direction: column; position: relative; }
+
+      .topbar {
+        flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        padding: 10px clamp(14px, 3vw, 28px); background: rgba(20, 31, 27, .82); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line); z-index: 5;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: .95rem; letter-spacing: .02em; color: var(--gold); }
+      .brand .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--gold); color: #141f1b; display: grid; place-items: center; font-size: .8rem; }
+      .course-chip { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--paper-dim); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: rgba(255,255,255,.03); }
+      .counter { font-variant-numeric: tabular-nums; font-size: .8rem; color: var(--paper-dim); letter-spacing: .06em; white-space: nowrap; }
+      .progress { flex: 1 1 auto; max-width: 340px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+      .progress > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-2)); transition: width .35s ease; }
+
+      .stage { position: relative; flex: 1 1 auto; overflow: hidden; }
+      .scene { position: absolute; inset: 0; background: #0d1714; opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+      .scene.is-active { opacity: 1; pointer-events: auto; }
+      .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+      .scene.is-active img { animation: kenburns 14s ease-in-out forwards; }
+      @keyframes kenburns { from { transform: scale(1.08) translate(0, 0); } to { transform: scale(1.16) translate(-1.5%, -2%); } }
+
+      .stage-caption-wrap {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+        padding: 26px clamp(14px, 3vw, 30px) 18px;
+        background: linear-gradient(to top, rgba(10, 18, 15, .92), rgba(10, 18, 15, .55) 55%, transparent);
+      }
+      .caption-card { max-width: 860px; }
+      .caption-chapter { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+      .caption {
+        margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1rem, 2.1vw, 1.42rem); line-height: 1.42; color: #fbf6ea;
+        text-shadow: 0 2px 12px rgba(0,0,0,.55); min-height: 3.1em; max-width: 46rem;
+        transition: opacity .35s ease;
+      }
+      .caption.is-fade { opacity: 0; }
+
+      .controls {
+        flex: 0 0 auto; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 12px clamp(14px, 3vw, 28px) 14px; background: rgba(20, 31, 27, .92); border-top: 1px solid var(--line);
+      }
+      .ctrl-buttons { display: flex; align-items: center; gap: 8px; }
+      .ctrl-btn {
+        width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--paper);
+        display: grid; place-items: center; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      }
+      .ctrl-btn:hover { background: var(--gold); border-color: var(--gold); color: #141f1b; transform: translateY(-1px); }
+      .ctrl-btn:active { transform: translateY(0); }
+      .ctrl-btn:disabled { opacity: .35; cursor: default; transform: none; background: rgba(255,255,255,.04); color: var(--paper); }
+      .ctrl-btn:disabled:hover { background: rgba(255,255,255,.04); border-color: var(--line); transform: none; }
+      .ctrl-btn.play { width: 58px; height: 58px; border-radius: 50%; background: var(--gold); border-color: var(--gold); color: #141f1b; }
+      .ctrl-btn.play:hover { background: var(--gold-2); border-color: var(--gold-2); }
+      .dots { display: flex; gap: 8px; align-items: center; min-width: 0; overflow-x: auto; padding: 4px 0; }
+      .dot { width: 12px; height: 12px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); cursor: pointer; padding: 0; transition: background .2s ease, transform .2s ease; }
+      .dot:hover { transform: scale(1.25); }
+      .dot.is-active { background: var(--gold); transform: scale(1.4); }
+
+      .per-note { font-size: .72rem; color: var(--paper-dim); white-space: nowrap; }
+      .script-toggle { border: 1px solid var(--line); background: transparent; color: var(--paper-dim); border-radius: 8px; padding: 8px 12px; font-size: .78rem; font-weight: 700; cursor: pointer; letter-spacing: .04em; transition: border-color .15s ease, color .15s ease; white-space: nowrap; }
+      .script-toggle:hover { color: var(--gold); border-color: var(--gold); }
+
+      .script-panel {
+        position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); z-index: 8;
+        background: #101b17; border-left: 1px solid var(--line); box-shadow: -24px 0 60px rgba(0,0,0,.5);
+        display: none; overflow: auto; padding: 24px;
+      }
+      .script-panel.is-open { display: block; animation: panelIn .3s ease; }
+      @keyframes panelIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+      .script-panel h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; color: var(--gold); margin: 0 0 4px; }
+      .script-panel .sub { color: var(--paper-dim); font-size: .82rem; margin: 0 0 18px; line-height: 1.5; }
+      .script-item { border-bottom: 1px dashed var(--line); padding: 12px 0; }
+      .script-item:last-child { border-bottom: 0; }
+      .script-item .n { color: var(--gold); font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      .script-item h3 { margin: 3px 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; color: #fbf6ea; }
+      .script-item p { margin: 0; color: var(--paper-dim); font-size: .92rem; line-height: 1.55; }
+      .script-close { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--paper); cursor: pointer; font-size: 1.3rem; line-height: 1; }
+      .script-close:hover { color: var(--gold); border-color: var(--gold); }
+
+      .end-card {
+        position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(16, 27, 23, .88); backdrop-filter: blur(6px);
+        opacity: 0; pointer-events: none; transition: opacity .4s ease; text-align: center; padding: 24px;
+      }
+      .end-card.is-visible { opacity: 1; pointer-events: auto; }
+      .end-card .inner { max-width: 34rem; }
+      .end-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 4vw, 2.4rem); color: #fffaf0; margin: 0 0 12px; }
+      .end-card p { color: var(--paper-dim); line-height: 1.6; margin: 0 0 20px; }
+      .end-card .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .end-card .cta button { display: inline-flex; align-items: center; gap: 8px; }
+
+      @media (max-width: 640px) {
+        .course-chip { display: none; }
+        .caption { min-height: 4.2em; font-size: 1.02rem; }
+        .progress { display: none; }
+        .per-note { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .scene img { animation: none !important; transform: none !important; }
+        .caption { transition: none !important; }
+        .scene { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck" id="deck">
+      <h1 class="sr-only">Скринкаст: как сформулировать проблемный вопрос учебного проекта</h1>
+
+      <header class="topbar">
+        <div class="brand"><span class="mark" aria-hidden="true">?</span>Проект-гид</div>
+        <span class="course-chip">Метод проектов · История и обществознание</span>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+        <div class="counter" id="counter">1 / 6</div>
+        <button class="script-toggle" id="scriptToggle" type="button" aria-expanded="false" aria-controls="scriptPanel">Сценарий</button>
+      </header>
+
+      <main class="stage" id="stage" aria-live="polite">
+        <div class="scene is-active" data-scene="0">
+          <img src="assets/scene-01-teacher.jpg" alt="Карикатура: учитель у доски с великим вопросом над головой" />
+        </div>
+        <div class="scene" data-scene="1">
+          <img src="assets/scene-02-bad-question.jpg" alt="Карикатура: двое школьников с плохим вопросом, большой крест на листе" />
+        </div>
+        <div class="scene" data-scene="2">
+          <img src="assets/scene-03-confusion.jpg" alt="Карикатура: запутавшийся ученик с вопросом над головой" />
+        </div>
+        <div class="scene" data-scene="3">
+          <img src="assets/scene-04-good-question.jpg" alt="Карикатура: ученик с вспышкой над хорошим вопросом" />
+        </div>
+        <div class="scene" data-scene="4">
+          <img src="assets/scene-05-project-work.jpg" alt="Карикатура: команда школьников работает над проектом" />
+        </div>
+        <div class="scene" data-scene="5">
+          <img src="assets/scene-06-certificate.jpg" alt="Карикатура: довольный ученик держит сертификат" />
+        </div>
+
+        <div class="stage-caption-wrap">
+          <div class="caption-card">
+            <p class="caption-chapter" id="captionChapter">Сцена 1 — Зачем нужен вопрос</p>
+            <p class="caption" id="captionText">Проблемный вопрос — это не «что такое?», а вызов. Сегодня мы покажем, как его сформулировать — на примере проекта по истории или обществознанию.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="controls">
+        <div class="ctrl-buttons">
+          <button class="ctrl-btn" id="btnPrev" type="button" aria-label="Предыдущая сцена" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button class="ctrl-btn play" id="btnPlay" type="button" aria-label="Автопоказ" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <button class="ctrl-btn" id="btnNext" type="button" aria-label="Следующая сцена">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button class="ctrl-btn" id="btnRestart" type="button" aria-label="С начала">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4 10a8 8 0 1 1-2 7"/></svg>
+          </button>
+        </div>
+        <div class="dots" id="dots" role="tablist" aria-label="Сцены"></div>
+        <span class="per-note">Клик по кадру — след.</span>
+      </footer>
+
+      <aside class="script-panel" id="scriptPanel" aria-hidden="true" aria-label="Сценарий озвучки">
+        <button class="script-close" id="scriptClose" type="button" aria-label="Закрыть сценарий">×</button>
+        <h2>Сценарий озвучки</h2>
+        <p class="sub">Текст, который нужно прочитать вслух (или записать в голосовер) по каждому кадру. Всего слов — около 180.</p>
+        <ol id="scriptList"></ol>
+      </aside>
+
+      <div class="end-card" id="endCard" aria-hidden="true">
+        <div class="inner">
+          <h2>Скринкаст завершён</h2>
+          <p>В ролике вы разобрали, как сформулировать проблемный вопрос учебного проекта — от «что такое?» до реального вызова. Теперь запишите свой голос и соберите эпизод по чек-листу: название, обложка, видео в VK Video / YouTube.</p>
+          <div class="cta">
+            <button class="ctrl-btn" id="endRestart" type="button" style="width:auto;height:46px;border-radius:12px;padding:0 18px;gap:8px;display:inline-flex;font-weight:700" aria-label="Начать с начала">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4 10a8 8 0 1 1-2 7"/></svg>
+              Начать сначала
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var scenes = [
+          { chapter: "Сцена 1 — Зачем нужен вопрос",
+            text: "Проблемный вопрос — это не «что такое?», а вызов. Именно он включает проект. Сегодня мы покажем, как его сформулировать — на примере проекта по истории или обществознанию." },
+          { chapter: "Сцена 2 — Ошибка №1",
+            text: "«Что такое Хабаровский процесс?» — вопрос, на который отвечает энциклопедия. Его нельзя исследовать: от него проект не запустится." },
+          { chapter: "Сцена 3 — Почему вопросы не работают",
+            text: "Если вопрос не вызывает «почемучку» — нет действия. Ученики не будут искать информацию, когда ответ уже в книге или в интернете. Вопрос должен требовать поиска." },
+          { chapter: "Сцена 4 — Как правильно",
+            text: "Три правила: 1) вопрос требует поиска информации; 2) ответ не очевиден — иначе проект не нужен; 3) вопрос касается вашего сюжета. Правильный: «Почему Хабаровский процесс стал публичным?»" },
+          { chapter: "Сцена 5 — Как по маршруту",
+            text: "От вопроса — к плану: проблема → проектирование → поиск → продукт → презентация → портфолио. Каждое «П» ложится прямо на вашу тему." },
+          { chapter: "Сцена 6 — Что дальше",
+            text: "Запишите три-пять вариантов проблемных вопросов — один, который вас зацепит. Проверьте его по «шести П» и приступайте к проекту." }
+        ];
+
+        var DURATION = 9000;
+        var current = 0;
+        var playing = false;
+        var timerId = null;
+        var elapsed = 0;
+        var lastTick = 0;
+
+        var stage = document.getElementById("stage");
+        var scenesEls = document.querySelectorAll(".scene");
+        var captionChapter = document.getElementById("captionChapter");
+        var captionText = document.getElementById("captionText");
+        var counter = document.getElementById("counter");
+        var progressBar = document.getElementById("progressBar");
+        var dotsWrap = document.getElementById("dots");
+        var btnPrev = document.getElementById("btnPrev");
+        var btnNext = document.getElementById("btnNext");
+        var btnPlay = document.getElementById("btnPlay");
+        var btnRestart = document.getElementById("btnRestart");
+        var scriptToggle = document.getElementById("scriptToggle");
+        var scriptPanel = document.getElementById("scriptPanel");
+        var scriptClose = document.getElementById("scriptClose");
+        var scriptList = document.getElementById("scriptList");
+        var endCard = document.getElementById("endCard");
+        var endRestart = document.getElementById("endRestart");
+
+        scenes.forEach(function (_, i) {
+          var d = document.createElement("button");
+          d.className = "dot";
+          d.type = "button";
+          d.setAttribute("aria-label", "Сцена " + (i + 1));
+          d.addEventListener("click", function () { goTo(i); });
+          dotsWrap.appendChild(d);
+        });
+        var dots = document.querySelectorAll(".dot");
+
+        scenes.forEach(function (s, i) {
+          var li = document.createElement("li");
+          li.className = "script-item";
+          li.innerHTML = '<div class="n">Сцена ' + (i + 1) + '</div><h3></h3><p></p>';
+          li.querySelector("h3").textContent = s.chapter.replace(/^Сцена \d+ — /, "");
+          li.querySelector("p").textContent = s.text;
+          scriptList.appendChild(li);
+        });
+
+        var firstRender = true;
+        function setCaption(text, chapter) {
+          if (firstRender) {
+            firstRender = false;
+            captionChapter.textContent = chapter;
+            captionText.textContent = text;
+            return;
+          }
+          captionText.classList.add("is-fade");
+          setTimeout(function () {
+            captionChapter.textContent = chapter;
+            captionText.textContent = text;
+            captionText.classList.remove("is-fade");
+          }, 380);
+        }
+
+        function update() {
+          var s = scenes[current];
+          scenesEls.forEach(function (el, i) {
+            el.classList.toggle("is-active", i === current);
+          });
+          setCaption(s.text, s.chapter);
+          counter.textContent = (current + 1) + " / " + scenes.length;
+          dots.forEach(function (d, i) { d.classList.toggle("is-active", i === current); });
+          progressBar.style.width = ((current + 1) / scenes.length * 100) + "%";
+          btnPrev.disabled = current === 0;
+          btnNext.disabled = current === scenes.length - 1;
+        }
+
+        function goTo(i) {
+          if (i < 0 || i > scenes.length - 1) return;
+          stopAuto();
+          current = i;
+          update();
+          endCard.classList.remove("is-visible");
+          endCard.setAttribute("aria-hidden", "true");
+        }
+
+        function next() {
+          if (current < scenes.length - 1) goTo(current + 1);
+          else { stopAuto(); showEnd(); }
+        }
+        function prev() { if (current > 0) goTo(current - 1); }
+
+        function showEnd() {
+          endCard.classList.add("is-visible");
+          endCard.setAttribute("aria-hidden", "false");
+          stopAuto();
+        }
+
+        function startAuto() {
+          if (playing) return;
+          playing = true;
+          btnPlay.setAttribute("aria-pressed", "true");
+          btnPlay.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+          lastTick = Date.now();
+          tick();
+        }
+        function stopAuto() {
+          playing = false;
+          btnPlay.setAttribute("aria-pressed", "false");
+          btnPlay.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+          if (timerId) { clearInterval(timerId); timerId = null; }
+        }
+        function tick() {
+          if (!playing) return;
+          elapsed += Date.now() - lastTick;
+          lastTick = Date.now();
+          var remaining = DURATION - elapsed;
+          if (remaining <= 0) {
+            elapsed = 0;
+            if (current >= scenes.length - 1) { showEnd(); return; }
+            goTo(current + 1);
+            playing = true;
+            btnPlay.setAttribute("aria-pressed", "true");
+            btnPlay.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+            lastTick = Date.now();
+            timerId = setInterval(tick, 150);
+            return;
+          }
+          timerId = setTimeout(tick, Math.min(remaining, 200));
+        }
+        function toggleAuto() {
+          if (playing) stopAuto();
+          else { elapsed = 0; startAuto(); }
+        }
+
+        stage.addEventListener("click", function () { if (!endCard.classList.contains("is-visible")) next(); });
+        btnNext.addEventListener("click", next);
+        btnPrev.addEventListener("click", prev);
+        btnPlay.addEventListener("click", toggleAuto);
+        btnRestart.addEventListener("click", function () { stopAuto(); goTo(0); });
+        endRestart.addEventListener("click", function () { stopAuto(); goTo(0); });
+        scriptToggle.addEventListener("click", function () {
+          var open = scriptPanel.classList.toggle("is-open");
+          scriptToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          scriptPanel.setAttribute("aria-hidden", open ? "false" : "true");
+        });
+        scriptClose.addEventListener("click", function () {
+          scriptPanel.classList.remove("is-open");
+          scriptToggle.setAttribute("aria-expanded", "false");
+          scriptPanel.setAttribute("aria-hidden", "true");
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") next();
+          else if (e.key === "ArrowLeft") prev();
+          else if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleAuto(); }
+          else if (e.key === "Escape") {
+            if (scriptPanel.classList.contains("is-open")) scriptClose.click();
+            else stopAuto();
+          }
+        });
+
+        update();
+      })();
+    </script>
+  </body>
+</html>
